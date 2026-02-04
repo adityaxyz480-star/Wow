@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 💙</title>
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(to bottom,#071a2f,#0d2b4a);
+  overflow:hidden;
+  color:white;
+}
+
+/* Clouds */
+.cloud{position:absolute;background:rgba(255,255,255,0.15);border-radius:50%;}
+.cloud1{width:220px;height:70px;top:40px;left:-250px;animation:move 35s linear infinite;}
+.cloud2{width:300px;height:90px;top:160px;left:-300px;animation:move 50s linear infinite;}
+.cloud3{width:180px;height:60px;top:280px;left:-200px;animation:move 40s linear infinite;}
+@keyframes move{from{left:-300px;}to{left:110%;}}
+
+/* Card */
+.box{
+  background:rgba(255,255,255,0.08);
+  padding:30px;
+  border-radius:22px;
+  width:90%;
+  max-width:420px;
+  text-align:center;
+  box-shadow:0 0 30px rgba(0,0,0,0.45);
+  position:relative;
+  z-index:2;
+}
+
+h2{margin-bottom:25px;color:#7ecbff;}
+
+.btns{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+}
+
+button{
+  padding:12px 26px;
+  border:none;
+  border-radius:25px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.correct{background:#4dd2ff;color:#002033;}
+.wrong{background:#999;}
+
+/* Fireworks */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+  z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="cloud cloud3"></div>
+
+<canvas id="fireworks"></canvas>
+
+<div class="box" id="box">
+  <h2 id="question"></h2>
+  <div class="btns">
+    <button id="opt1"></button>
+    <button id="opt2"></button>
+  </div>
+</div>
+
+<audio id="clickSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_47c8a8b36f.mp3"></audio>
+<audio id="finalSound" src="https://cdn.pixabay.com/audio/2022/11/22/audio_3f9a6b2c6a.mp3"></audio>
+
+<script>
+const questions=[
+ {q:"Majak nahi… serious note. Shadi krogi?",a:"Yes",b:"No",correct:"Yes"},
+ {q:"Main tumhare bachon ka baap banunga 😌",a:"Yes",b:"No",correct:"Yes"},
+ {q:"When did we hold our hand for the first time?",a:"28 Oct",b:"2 Jan",correct:"28 Oct"},
+ {q:"I love you ❤️",a:"I love you too",b:"Kisses 😘",correct:"I love you too"},
+ {q:"Do you feel safe with me?",a:"Always",b:"Sometimes",correct:"Always"},
+ {q:"Am I your favourite notification? 😏",a:"Yes",b:"Maybe",correct:"Yes"},
+ {q:"Can distance reduce what we feel?",a:"No",b:"Yes",correct:"No"},
+ {q:"Do you see a future with me?",a:"Yes",b:"Not sure",correct:"Yes"},
+ {q:"Would you choose me in every lifetime?",a:"Yes",b:"Depends",correct:"Yes"},
+ {q:"Am I yours? 🖤",a:"Forever",b:"For now",correct:"Forever"}
+];
+
+questions.sort(()=>Math.random()-0.5);
+let i=0;
+
+const qEl=document.getElementById("question");
+const o1=document.getElementById("opt1");
+const o2=document.getElementById("opt2");
+const box=document.getElementById("box");
+const clickSound=document.getElementById("clickSound");
+const finalSound=document.getElementById("finalSound");
+
+function load(){
+ const q=questions[i];
+ qEl.innerText=q.q;
+
+ o1.innerText=q.a;
+ o2.innerText=q.b;
+
+ o1.className="correct";
+ o2.className="wrong";
+
+ if(q.correct!==q.a){
+   o1.className="wrong";
+   o2.className="correct";
+ }
+
+ o1.onmouseover=o2.onmouseover=null;
+ document.querySelector(".wrong").onmouseover=evade;
+}
+
+function evade(e){
+ const btn=e.target;
+ btn.style.position="fixed";
+ btn.style.left=Math.random()*(window.innerWidth-120)+"px";
+ btn.style.top=Math.random()*(window.innerHeight-60)+"px";
+}
+
+function next(){
+ clickSound.play();
+ i++;
+ if(i<questions.length) load();
+ else finish();
+}
+
+o1.onclick=o2.onclick=next;
+load();
+
+/* FINAL SCREEN */
+function finish(){
+ finalSound.play();
+ box.innerHTML=`
+   <h2>YES 💍💙</h2>
+   <h3>Happy Valentine’s Day 💖</h3>
+   <p style="line-height:1.6;color:#d6ecff;">
+     Even though we are in a long-distance relationship,<br>
+     my heart never feels the distance.<br>
+     Tum door ho, but you are always with me.<br>
+     Always you. Forever us.
+   </p>`;
+ startFireworks();
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+class Particle{
+ constructor(x,y){
+  this.x=x;this.y=y;
+  this.vx=Math.random()*6-3;
+  this.vy=Math.random()*6-3;
+  this.life=60;
+ }
+ update(){this.x+=this.vx;this.y+=this.vy;this.life--;}
+ draw(){ctx.fillStyle="rgba(255,180,220,0.8)";ctx.fillRect(this.x,this.y,3,3);}
+}
+
+function startFireworks(){
+ setInterval(()=>{
+  const x=Math.random()*canvas.width;
+  const y=Math.random()*canvas.height/2;
+  for(let i=0;i<40;i++) particles.push(new Particle(x,y));
+ },700);
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{p.update();p.draw();});
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
